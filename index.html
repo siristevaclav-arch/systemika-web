@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="cs">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Zatoč a zeptej se!</title>
+<meta name="claude:search" content="Webová appka s točícím se kolem systemických otázek. Dvě kola: konstruktivní otázky k formulaci cílů a dojednání zakázky. Kolo se dá zatočit celé, nebo se dá kliknout na jednu buňku a vygeneruje se otázka. Obsahuje admin pro přidávání a úpravu otázek.">
+<style>
+:root{--bg:#f6f3ee;--fg:#1f2430;--mut:#6b7080;--card:#fffdf9;--line:#cfc8ba;--acc:#e0603c;--acc2:#2f6f8f;--sel:#ffe7d9;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#161a21;--fg:#eceae4;--mut:#9aa0ae;--card:#222733;--line:#3a4152;--acc:#f27a56;--acc2:#6bb3d3;--sel:#4a2f27}}
+:root[data-theme="dark"]{--bg:#161a21;--fg:#eceae4;--mut:#9aa0ae;--card:#222733;--line:#3a4152;--acc:#f27a56;--acc2:#6bb3d3;--sel:#4a2f27}
+*{box-sizing:border-box}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--fg);font-family:Georgia,'Times New Roman',serif;line-height:1.4}
+main{max-width:760px;margin:0 auto;padding:18px 14px 40px}
+h1{font-size:clamp(40px,11vw,76px);margin:6px 0 0;text-align:center;letter-spacing:-1.5px;line-height:1;color:var(--acc)}
+.h2{font-size:clamp(20px,5vw,30px);margin:6px 0 4px;text-align:center;font-weight:400;font-style:italic}
+.sub{text-align:center;color:var(--mut);font-size:13px;margin:0 0 16px;font-family:system-ui,sans-serif}
+.tabs{position:relative;z-index:10;display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-bottom:10px;font-family:system-ui,sans-serif}
+button{font:inherit;font-family:system-ui,sans-serif;cursor:pointer}
+.tab,.btn{border:1.5px solid var(--line);background:var(--card);color:var(--fg);padding:8px 14px;border-radius:999px;font-size:14px}
+.tab.on{background:var(--acc2);color:#fff;border-color:var(--acc2)}
+.btn.main{background:var(--acc);color:#fff;border-color:var(--acc);font-weight:600}
+.btn:disabled{opacity:.5}
+.wrapw{display:flex;justify-content:center}
+.stage{position:relative;container-type:inline-size;width:min(100%,640px);aspect-ratio:1;margin:18px auto 8px}
+.pointer{position:absolute;left:50%;top:-2px;transform:translateX(-50%);font-size:22px;color:var(--acc);z-index:5}
+#wheel{position:absolute;inset:0}
+#wheel.spin,#wheel.spin .in{transition:transform 4s cubic-bezier(.15,.75,.15,1)}
+.cell{position:absolute;width:var(--w,25.5%);height:var(--h,17%);transform:translate(-50%,-50%);cursor:pointer}
+.in{width:100%;height:100%;display:flex;align-items:center;justify-content:center;text-align:center;padding:4px 8px;border:1.5px solid var(--line);border-radius:var(--r,22px);background:var(--card);font-size:max(9px,calc(var(--f,1.8)*1cqw));line-height:1.18;overflow:hidden}
+.in em{display:block;font-size:max(8px,.82em);color:var(--mut);margin-bottom:2px;line-height:1.1}
+.in span{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:5;overflow:hidden}
+.cell.q .in{border-color:var(--acc2)}
+.cell.sel .in{background:var(--sel);border-color:var(--acc);border-width:2.5px}
+.cell:hover .in{border-color:var(--acc)}
+.center{position:absolute;left:50%;top:50%;width:28%;aspect-ratio:1;overflow:hidden;transform:translate(-50%,-50%);border-radius:50%;border:2px dashed var(--acc);display:flex;align-items:center;justify-content:center;text-align:center;font-size:max(9px,1.7cqw);padding:6px;background:var(--bg);color:var(--fg);z-index:3;font-weight:600}
+.detail{background:var(--card);border:1.5px solid var(--line);border-radius:14px;padding:16px;margin-top:12px}
+.detail small{color:var(--mut);font-family:system-ui,sans-serif;text-transform:uppercase;letter-spacing:.06em;font-size:11px}
+.detail p{font-size:clamp(20px,4.5vw,26px);margin:8px 0 12px}
+.row{position:relative;z-index:10;display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-top:14px}
+details{margin-top:14px;font-family:system-ui,sans-serif;font-size:14px;background:var(--card);border:1.5px solid var(--line);border-radius:12px;padding:10px 14px}
+summary{cursor:pointer;font-weight:600}
+.admin{margin-top:16px;background:var(--card);border:1.5px solid var(--acc);border-radius:14px;padding:14px;font-family:system-ui,sans-serif;font-size:14px}
+.admin select,.admin input,.admin textarea{font:inherit;width:100%;padding:8px;border:1.5px solid var(--line);border-radius:8px;background:var(--bg);color:var(--fg)}
+.qrow{display:flex;gap:6px;margin:6px 0}
+.qrow button{border:1.5px solid var(--line);background:var(--bg);color:var(--fg);border-radius:8px;padding:0 10px}
+.hide{display:none}
+</style>
+</head>
+<body>
+<main>
+  <h1>Stránka 58 uprostřed 🎡</h1>
+  <h2 class="h2">Zatoč a zeptej se!</h2>
+  <p class="sub">další info na s. 104</p>
+
+  <div class="tabs" id="tabs"></div>
+  <div class="stage" id="stage">
+    <div class="pointer">▼</div>
+    <div id="wheel"></div>
+    <button class="center" id="center" aria-label="Zatočit kolem"></button>
+  </div>
+  <div class="row">
+    <button class="btn main" id="spin">🎲 Zatočit celým kolem</button>
+    <button class="btn" id="reset">↺ Zpět na názvy</button>
+    <button class="btn" id="adm">⚙ Admin</button>
+  </div>
+
+  <div class="detail" id="detail"></div>
+
+  <div class="admin hide" id="admin">
+    <b>Admin: správa otázek</b>
+    <p style="color:var(--mut);margin:4px 0 8px">Úpravy se ukládají v tomto prohlížeči. Pro přenos jinam použij export a import níže.</p>
+    <select id="aCell"></select>
+    <div id="aList"></div>
+    <div class="qrow"><input id="aNew" placeholder="Nová otázka…"><button id="aAdd">Přidat</button></div>
+    <div class="row">
+      <button class="btn" id="aExp">Export JSON</button>
+      <button class="btn" id="aImp">Import JSON</button>
+      <button class="btn" id="aDef">Obnovit výchozí</button>
+    </div>
+    <textarea id="aJson" rows="5" class="hide" style="margin-top:8px"></textarea>
+  </div>
+</main>
+
+<script>
+const DEF={
+w1:{tab:"Konstruktivní otázky",center:"Užitečné cíle, které systemik pomáhá partnerovi formulovat:",cells:[
+{l:"V jeho sociálních a vztahových souvislostech",q:["Jak to na tobě poznají ostatní?","Kdo by si jako první všiml, že se něco změnilo?","Co by na to řekl někdo, kdo tě dobře zná?","Kdo další by z té změny měl užitek?"]},
+{l:"V jeho různých situačních souvislostech",q:["Jak se to projeví, jak se budeš cítit, když to bude hotové?","Kde všude by se ta změna projevila nejdřív?","V jaké situaci to půjde nejsnáz a v jaké nejhůř?","Kdy to už trochu funguje?"]},
+{l:"Jako důležité, významné pro partnera i systemika",q:["Proč je to pro tebe důležité?","Jaký to má smysl?","Co ti to přinese, až to dokážeš?","Proč zrovna teď?"]},
+{l:"Aby nebyly partnerem vnímány jako příliš jednoduché",q:["Sám si vyhodnoť: je to dost výzva?","Co by ti na tom dalo trochu práce?","Co by ses díky tomu mohl naučit?","Je to dost velké, aby to stálo za to?"]},
+{l:"Jako spíš malé, nebo rozpad na malé dílčí cíle",q:["Co všechno to znamená?","Jaký by byl první nejmenší krok?","Z jakých částí se to skládá?","Co by stačilo udělat příští týden?"]},
+{l:"Jako dosažitelné, respektující možnosti partnera, ne systemika",q:["Dobrý, realistický termín: kdy to zvládneš?","Co k tomu potřebuješ a co z toho už máš?","Jak moc je to v tvých rukou?","Na škále 1–10, jak reálné to je?"]},
+{l:"V termínech popisu konkrétního chování",q:["Co budeš dělat jinak? Popiš to tak, abych to viděl na kameře.","Jak konkrétně se bude lišit tvé chování?","Co přesně uděláš, když se to stane?","Jak poznáme, že to děláš?"]},
+{l:"Jako začátek a přítomnost něčeho nového, chtěného",q:["Co místo toho chceš? Řekni to pozitivně.","Co bude přítomné, když problém zmizí?","Čím to nahradíš?","Co z toho nového už se trochu děje?"]}
+]},
+w2:{tab:"Dojednaná zakázka",center:"ZAKÁZKA (nutno neustále přezkoumávat)",cells:[
+{l:"Cíle pomoci přijaté systemikem",h:"sebereflexe systemika (umím? chci? mohu?)",q:["Umím s tímto cílem pomoci?","Chci s tímto cílem pracovat?","Mohu to v tuto chvíli, rámcem i časem?","Je to cíl partnera, nebo můj?"]},
+{l:"Metody pomoci přijaté partnerem",h:"dojednání cesty (prostředků, způsobů, metod)",q:["Co z toho, co nabízím, ti vyhovuje?","Jaký způsob práce by ti seděl?","Co by ti naopak nevyhovovalo?","Co už jsi zkoušel a nefungovalo?"]},
+{l:"Plán postupu, harmonogram cest k cíli",h:"dojednání průběhu",q:["Jak často se budeme vídat?","Jaké kroky půjdou za sebou?","Co uděláš do příště?","Kdy uděláme první zastavení?"]},
+{l:"Kritéria a způsoby kontroly úspěšnosti",h:"dojednání průběžných výsledků",q:["Podle čeho poznáme, že jdeme správným směrem?","Jak často to budeme kontrolovat?","Kdo to bude hodnotit?","Co bude první malý signál zlepšení?"]},
+{l:"Pravidla k rozhodování, kdy skončit",h:"dojednání konečného výstupu",q:["Kdy řekneme, že je to dost?","Co musí být splněno, abychom skončili?","Co když to nepůjde, kdy to přehodnotíme?","Jak budeme vědět, že už mě nepotřebuješ?"]},
+{l:"Objednávka",h:"s čím partner přichází",q:["S čím k nám přicházíš?","Co by sis přál, aby bylo na konci jinak?","Co od nás očekáváš?","Co už jsi pro to udělal?"]}
+]}};
+const KEY="kolo-otazek-v1";
+let D;try{D=JSON.parse(localStorage.getItem(KEY))}catch(e){}
+if(!D||!D.w1||!D.w2)D=JSON.parse(JSON.stringify(DEF));
+["w1","w2"].forEach(w=>D[w].cells.forEach((c,i)=>{const f=DEF[w].cells[i];if(f){c.l=f.l;c.h=f.h||""}}));
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(D))}catch(e){}};
+let cur="w1",rot={w1:0,w2:0},shown={w1:[],w2:[]},sel={w1:null,w2:null},spinning=false,adm=false;
+const $=id=>document.getElementById(id);
+const pick=(w,i,avoid)=>{const q=D[w].cells[i].q;if(!q.length)return"(zatím tu není žádná otázka, přidej ji v adminu)";let c=q.filter(x=>x!==avoid);if(!c.length)c=q;return c[Math.floor(Math.random()*c.length)]};
+function tabs(){$("tabs").innerHTML="";["w1","w2"].forEach(w=>{const b=document.createElement("button");b.className="tab"+(w===cur?" on":"");b.textContent=D[w].tab;b.onclick=()=>{if(spinning)return;cur=w;tabs();draw();detail();adminFill()};$("tabs").appendChild(b)})}
+function draw(){const W=D[cur],n=W.cells.length,R=n>6?37:33,wh=$("wheel");wh.innerHTML="";wh.style.transform=`rotate(${rot[cur]}deg)`;
+W.cells.forEach((c,i)=>{const a=i*2*Math.PI/n,d=document.createElement("div");d.className="cell"+(shown[cur][i]?" q":"")+(sel[cur]===i?" sel":"");d.style.setProperty("--w",(n>6?25.5:31)+"%");d.style.setProperty("--h",(n>6?25.5:31)+"%");d.style.setProperty("--r",n>6?"34%":"50%");d.style.left=(50+R*Math.sin(a))+"%";d.style.top=(50-R*Math.cos(a))+"%";
+const x=document.createElement("div");x.className="in";x.style.transform=`rotate(${-rot[cur]}deg)`;const tx=shown[cur][i]||c.l,sp=document.createElement("span");sp.textContent=tx;x.style.setProperty("--f",tx.length<=45?2.1:tx.length<=75?1.8:1.55);const wr=document.createElement("div");if(c.h){const e=document.createElement("em");e.textContent=c.h;wr.appendChild(e)}wr.appendChild(sp);x.appendChild(wr);d.appendChild(x);d.onclick=()=>clickCell(i);wh.appendChild(d)});
+$("center").textContent=W.center+" 🎡"}
+function detail(){const W=D[cur],i=sel[cur],el=$("detail");
+if(i==null){el.innerHTML="<small>Tip</small><p>Zatoč celým kolem, nebo klikni na libovolnou buňku.</p>";return}
+el.innerHTML="";const s=document.createElement("small");s.textContent=W.cells[i].l+(W.cells[i].h?" · "+W.cells[i].h:"");const p=document.createElement("p");p.textContent=shown[cur][i]||"";const b=document.createElement("button");b.className="btn";b.textContent="Další otázka z této buňky";b.onclick=()=>clickCell(i);el.append(s,p,b)}
+function clickCell(i){if(spinning)return;shown[cur][i]=pick(cur,i,shown[cur][i]);sel[cur]=i;draw();detail()}
+$("spin").onclick=$("center").onclick=()=>{if(spinning)return;spinning=true;$("spin").disabled=true;const W=D[cur],n=W.cells.length,step=360/n,t=Math.floor(Math.random()*n);
+const tm=((-t*step)%360+360)%360,cm=((rot[cur]%360)+360)%360,add=((tm-cm+360)%360)+360*5;rot[cur]+=add;
+const wh=$("wheel");wh.classList.add("spin");wh.style.transform=`rotate(${rot[cur]}deg)`;wh.querySelectorAll(".in").forEach(x=>x.style.transform=`rotate(${-rot[cur]}deg)`);
+setTimeout(()=>{spinning=false;$("spin").disabled=false;wh.classList.remove("spin");try{W.cells.forEach((c,i)=>shown[cur][i]=pick(cur,i,shown[cur][i]));sel[cur]=t;draw();detail()}catch(e){console.error(e)}},4100)};
+$("reset").onclick=()=>{if(spinning)return;shown[cur]=[];sel[cur]=null;draw();detail()};
+$("adm").onclick=()=>{adm=!adm;$("admin").classList.toggle("hide",!adm);adminFill()};
+function adminFill(){if(!adm)return;const W=D[cur],s=$("aCell"),keep=s.value||0;s.innerHTML="";W.cells.forEach((c,i)=>{const o=document.createElement("option");o.value=i;o.textContent=(i+1)+". "+c.l;s.appendChild(o)});s.value=Math.min(keep,W.cells.length-1);list()}
+function list(){const i=+$("aCell").value,q=D[cur].cells[i].q,box=$("aList");box.innerHTML="";
+q.forEach((t,k)=>{const r=document.createElement("div");r.className="qrow";const inp=document.createElement("input");inp.value=t;inp.onchange=()=>{q[k]=inp.value.trim()||t;save()};const del=document.createElement("button");del.textContent="✕";del.onclick=()=>{q.splice(k,1);save();list()};r.append(inp,del);box.appendChild(r)})}
+$("aCell").onchange=list;
+$("aAdd").onclick=()=>{const v=$("aNew").value.trim();if(!v)return;D[cur].cells[+$("aCell").value].q.push(v);$("aNew").value="";save();list()};
+$("aExp").onclick=()=>{const t=$("aJson");t.classList.remove("hide");t.value=JSON.stringify(D,null,1);t.select()};
+$("aImp").onclick=()=>{const t=$("aJson");if(t.classList.contains("hide")){t.classList.remove("hide");t.value="";t.placeholder="Vlož JSON a klikni znovu na Import";return}try{const j=JSON.parse(t.value);if(!j.w1||!j.w2)throw 0;D=j;save();shown={w1:[],w2:[]};sel={w1:null,w2:null};tabs();draw();detail();adminFill();t.classList.add("hide")}catch(e){t.placeholder="Neplatný JSON"}};
+$("aDef").onclick=()=>{if($("aDef").dataset.s!=="1"){$("aDef").dataset.s="1";$("aDef").textContent="Opravdu? Klikni znovu";return}$("aDef").dataset.s="";$("aDef").textContent="Obnovit výchozí";D=JSON.parse(JSON.stringify(DEF));save();adminFill()};
+tabs();draw();detail();
+</script>
+</body>
+</html>
