@@ -68,13 +68,15 @@ summary{cursor:pointer;font-weight:600}
 
   <div class="detail" id="detail"></div>
 
+
   <div class="admin hide" id="admin">
     <b>Admin: správa otázek</b>
-    <p style="color:var(--mut);margin:4px 0 8px">Úpravy se ukládají v tomto prohlížeči. Pro přenos jinam použij export a import níže.</p>
+    <input id="aPw" type="password" placeholder="Heslo do adminu" autocomplete="off" style="margin:8px 0 4px"><p id="aStat" style="color:var(--mut);margin:4px 0 8px;font-size:13px"></p>
     <select id="aCell"></select>
     <div id="aList"></div>
     <div class="qrow"><input id="aNew" placeholder="Nová otázka…"><button id="aAdd">Přidat</button></div>
     <div class="row">
+      <button class="btn main" id="aSave">Uložit na server</button>
       <button class="btn" id="aExp">Export JSON</button>
       <button class="btn" id="aImp">Import JSON</button>
       <button class="btn" id="aDef">Obnovit výchozí</button>
@@ -106,8 +108,13 @@ w2:{tab:"Dojednaná zakázka",center:"ZAKÁZKA (nutno neustále přezkoumávat)"
 const KEY="kolo-otazek-v1";
 let D;try{D=JSON.parse(localStorage.getItem(KEY))}catch(e){}
 if(!D||!D.w1||!D.w2)D=JSON.parse(JSON.stringify(DEF));
-["w1","w2"].forEach(w=>D[w].cells.forEach((c,i)=>{const f=DEF[w].cells[i];if(f){c.l=f.l;c.h=f.h||""}}));
-const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(D))}catch(e){}};
+const fix=()=>["w1","w2"].forEach(w=>D[w].cells.forEach((c,i)=>{const f=DEF[w].cells[i];if(f){c.l=f.l;c.h=f.h||""}}));fix();
+const API="/api/questions";let server=false,PW="",tmr;
+try{PW=sessionStorage.getItem("kpw")||""}catch(e){}
+const setStat=t=>{const el=document.getElementById("aStat");if(el)el.textContent=t};
+function push(){if(!server)return;if(!PW){setStat("Bez hesla se změny uloží jen u tebe. Zadej heslo.");return}
+clearTimeout(tmr);setStat("Ukládám…");tmr=setTimeout(async()=>{try{const r=await fetch(API,{method:"POST",headers:{"Content-Type":"application/json","x-admin-password":PW},body:JSON.stringify(D)});setStat(r.ok?"✓ Uloženo na server, uvidí to všichni":r.status===401?"✗ Špatné heslo":"✗ Uložení selhalo")}catch(e){setStat("✗ Server nedostupný")}},400)}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(D))}catch(e){}push()};
 let cur="w1",rot={w1:0,w2:0},shown={w1:[],w2:[]},sel={w1:null,w2:null},spinning=false,adm=false;
 const $=id=>document.getElementById(id);
 const pick=(w,i,avoid)=>{const q=D[w].cells[i].q;if(!q.length)return"(zatím tu není žádná otázka, přidej ji v adminu)";let c=q.filter(x=>x!==avoid);if(!c.length)c=q;return c[Math.floor(Math.random()*c.length)]};
@@ -135,6 +142,10 @@ $("aExp").onclick=()=>{const t=$("aJson");t.classList.remove("hide");t.value=JSO
 $("aImp").onclick=()=>{const t=$("aJson");if(t.classList.contains("hide")){t.classList.remove("hide");t.value="";t.placeholder="Vlož JSON a klikni znovu na Import";return}try{const j=JSON.parse(t.value);if(!j.w1||!j.w2)throw 0;D=j;save();shown={w1:[],w2:[]};sel={w1:null,w2:null};tabs();draw();detail();adminFill();t.classList.add("hide")}catch(e){t.placeholder="Neplatný JSON"}};
 $("aDef").onclick=()=>{if($("aDef").dataset.s!=="1"){$("aDef").dataset.s="1";$("aDef").textContent="Opravdu? Klikni znovu";return}$("aDef").dataset.s="";$("aDef").textContent="Obnovit výchozí";D=JSON.parse(JSON.stringify(DEF));save();adminFill()};
 tabs();draw();detail();
+$("aPw").value=PW;
+$("aPw").oninput=e=>{PW=e.target.value;try{sessionStorage.setItem("kpw",PW)}catch(x){}setStat(server?(PW?"Heslo zadáno. Změny se ukládají na server.":"Zadej heslo."):"")};
+$("aSave").onclick=()=>push();
+(async()=>{try{const r=await fetch(API,{cache:"no-store"});if(!r.ok)throw 0;const j=await r.json();server=true;if(j&&j.w1&&j.w2){D=j;fix();try{localStorage.setItem(KEY,JSON.stringify(D))}catch(e){}}setStat("Připojeno k serveru. Zadej heslo pro ukládání.")}catch(e){setStat("Databáze není připojená, změny se ukládají jen v tomto prohlížeči.")}tabs();draw();detail();adminFill()})();
 </script>
 </body>
 </html>
